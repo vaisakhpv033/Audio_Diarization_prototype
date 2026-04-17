@@ -53,4 +53,12 @@ def speech_to_text(file_path: str, mode="codemix", with_diarization=True, num_sp
     with open(output_filepath, "r", encoding="utf-8") as f:
         data = json.load(f)
         
+    # Clean up the output file
+    try:
+        if os.path.exists(output_filepath):
+            os.remove(output_filepath)
+            logging.info(f"Cleaned up output file: {output_filepath}")
+    except Exception as e:
+        logging.warning(f"Failed to clean up output file {output_filepath}: {e}")
+        
     return data
