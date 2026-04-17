@@ -2,11 +2,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const dropZone = document.getElementById('drop-zone');
     const fileInput = document.getElementById('file-input');
     const statusPanel = document.getElementById('upload-status');
-    const resultsSection = document.getElementById('results-section');
     const timelineContainer = document.getElementById('timeline-container');
+    const placeholder = document.getElementById('placeholder');
+    const resultsBadge = document.getElementById('results-badge');
     const browseText = document.querySelector('.browse-text');
+    const scrollableArea = document.getElementById('scrollable-area');
 
-    // Click to browse
+    // Click to browse handling natively handled by label/input interactions usually, or manually:
     browseText.addEventListener('click', (e) => {
         e.stopPropagation();
         fileInput.click();
@@ -14,6 +16,14 @@ document.addEventListener('DOMContentLoaded', () => {
     
     dropZone.addEventListener('click', () => {
         fileInput.click();
+    });
+
+    // Keyboard accessibility for browse text
+    browseText.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInput.click();
+        }
     });
 
     // Drag and drop logic
@@ -72,11 +82,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function uploadAndTranscribe(file) {
-        // UI Update
+        // UI Update: show upload status over drop zone
         dropZone.classList.add('hidden');
         statusPanel.classList.remove('hidden');
-        resultsSection.classList.add('hidden');
-        timelineContainer.innerHTML = ''; // clear old results
+        
+        // UI Update: clear old results and show placeholder until done
+        timelineContainer.innerHTML = ''; 
+        timelineContainer.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        resultsBadge.classList.add('hidden');
 
         const formData = new FormData();
         formData.append('file', file);
@@ -88,8 +102,12 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (!response.ok) {
-                const err = await response.json();
-                throw new Error(err.detail || 'Failed to transcribe audio. Ensure API key is valid and backend reachable.');
+                let errMessage = 'Failed to transcribe audio. Ensure API key is valid and backend reachable.';
+                try {
+                    const err = await response.json();
+                    if(err.detail) errMessage = err.detail;
+                } catch(e) {}
+                throw new Error(errMessage);
             }
 
             const data = await response.json();
@@ -104,21 +122,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderResults(data) {
+        // Reset Left Panel UI
         statusPanel.classList.add('hidden');
-        resultsSection.classList.remove('hidden');
-        dropZone.classList.remove('hidden'); // allow uploading again
+        dropZone.classList.remove('hidden'); 
 
-        const entries = data.diarized_transcript?.entries;
+        // Apply Results to Right Panel UI
+        placeholder.classList.add('hidden');
+        timelineContainer.classList.remove('hidden');
+        resultsBadge.classList.remove('hidden');
+        
+        // Scroll to top of results
+        scrollableArea.scrollTo({ top: 0, behavior: 'smooth' });
 
-        if (!entries || entries.length === 0) {
-            timelineContainer.innerHTML = '<p style="color: var(--text-secondary)">No transcript entries found.</p>';
+        const entries = data.diarized_transcript?.entries || [];
+
+        if (entries.length === 0) {
+            timelineContainer.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 3rem;">No transcript entries found in this audio.</div>';
             return;
         }
 
         entries.forEach((entry, idx) => {
-            const speakerNum = parseInt(entry.speaker_id, 10);
-            const speakerClass = `speaker-color-${speakerNum % 3}`; // Cycle through colors if more than 3 speakers
-            const speakerName = `Speaker ${speakerNum + 1}`;
+            const speakerNum = parseInt(entry.speaker_id, 10) || 0;
+            const speakerClass = `speaker-color-${speakerNum % 3}`; 
+            
+            // Icon representing speaker profile
+            const speakerIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+            const speakerName = `${speakerIcon} Speaker ${speakerNum + 1}`;
             
             const startStr = formatTime(entry.start_time_seconds);
             const endStr = formatTime(entry.end_time_seconds);

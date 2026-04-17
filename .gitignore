@@ -10,3 +10,5 @@ wheels/
 .venv
 .env
 output/
+temp_output/
+temp_uploads/

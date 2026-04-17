@@ -11,37 +11,51 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="app-container">
-        <header>
+    <div class="page-wrapper">
+        <header class="app-header">
             <h1>Audio Diarization Engine</h1>
             <p>Upload an audio file to view transcription separated by speakers.</p>
         </header>
 
-        <main>
-            <div class="upload-section">
-                <div id="drop-zone" class="drop-zone">
-                    <div class="drop-zone-content">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="upload-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                        <p class="drop-zone-prompt">Drag & drop your audio file here or <span class="browse-text">browse</span></p>
-                        <p class="drop-zone-sub">Supported formats: MP3, WAV, M4A</p>
-                        <input type="file" id="file-input" accept="audio/*" hidden>
+        <main class="app-main">
+            <!-- Left Side: Upload -->
+            <aside class="left-panel">
+                <div class="upload-section">
+                    <div id="drop-zone" class="drop-zone">
+                        <div class="drop-zone-content">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="upload-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <p class="drop-zone-prompt">Drag & drop your audio file here or <span class="browse-text" role="button" tabindex="0">browse</span></p>
+                            <p class="drop-zone-sub">Supported formats: MP3, WAV, M4A, FLAC</p>
+                            <input type="file" id="file-input" accept="audio/*" hidden>
+                        </div>
+                    </div>
+
+                    <div id="upload-status" class="status-panel hidden">
+                        <div class="spinner"></div>
+                        <p id="status-text">Uploading and analyzing audio...<br><span class="status-subtext">This might take a while depending on file size.</span></p>
                     </div>
                 </div>
+            </aside>
 
-                <div id="upload-status" class="status-panel hidden">
-                    <div class="spinner"></div>
-                    <p id="status-text">Uploading and analyzing audio... This might take a while.</p>
-                </div>
-            </div>
-
-            <div id="results-section" class="results-section hidden">
+            <!-- Right Side: Results -->
+            <section class="right-panel">
                 <div class="results-header">
-                    <h2>Transcript</h2>
+                    <h2>Transcript Output</h2>
+                    <div id="results-badge" class="badge hidden">Results Ready</div>
                 </div>
-                <div id="timeline-container" class="timeline-container">
-                    <!-- Dynamic chunks will be appended here -->
+                
+                <div class="scrollable-area" id="scrollable-area">
+                    <div id="placeholder" class="placeholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="placeholder-icon"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><line x1="10" y1="9" x2="8" y2="9"></line></svg>
+                        <p>Awaiting audio file...</p>
+                        <span>The diarized output and timeline will appear here once processing completes.</span>
+                    </div>
+                    
+                    <div id="timeline-container" class="timeline-container hidden">
+                        <!-- Dynamic chunks will be appended here -->
+                    </div>
                 </div>
-            </div>
+            </section>
         </main>
     </div>
     <script src="app.js"></script>
