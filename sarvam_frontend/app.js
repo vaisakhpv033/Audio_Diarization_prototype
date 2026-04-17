@@ -7,6 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const resultsBadge = document.getElementById('results-badge');
     const browseText = document.querySelector('.browse-text');
     const scrollableArea = document.getElementById('scrollable-area');
+    const modeSelect = document.getElementById('mode-select');
+    const modeTooltip = document.getElementById('mode-tooltip');
+
+    modeSelect.addEventListener('change', () => {
+        const selectedOption = modeSelect.options[modeSelect.selectedIndex];
+        modeTooltip.setAttribute('data-tooltip', selectedOption.getAttribute('data-desc'));
+    });
 
     // Click to browse handling natively handled by label/input interactions usually, or manually:
     browseText.addEventListener('click', (e) => {
@@ -94,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const formData = new FormData();
         formData.append('file', file);
+        formData.append('mode', document.getElementById('mode-select').value);
 
         try {
             const response = await fetch('/api/transcribe', {

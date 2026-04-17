@@ -6,7 +6,7 @@ from sarvamai import SarvamAI
 
 load_dotenv()
 
-def speech_to_text(file_path: str, mode="codemix", with_diarization=True, num_speakers=2) -> dict:
+def speech_to_text(file_path: str, mode="translate", with_diarization=True, num_speakers=2) -> dict:
     api_key = os.getenv("SARVAM_API_KEY")
     if not api_key:
         raise ValueError("SARVAM_API_KEY environment variable is not set")

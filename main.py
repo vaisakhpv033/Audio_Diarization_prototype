@@ -1,6 +1,6 @@
 import os
 import shutil
-from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, BackgroundTasks
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -24,7 +24,7 @@ def cleanup_file(path: str):
         print(f"Failed to clean up file {path}: {e}")
 
 @app.post("/api/transcribe")
-async def transcribe_audio(file: UploadFile = File(...), background_tasks: BackgroundTasks = BackgroundTasks()):
+async def transcribe_audio(file: UploadFile = File(...), mode: str = Form("translate"), background_tasks: BackgroundTasks = BackgroundTasks()):
     if not file.filename:
         raise HTTPException(status_code=400, detail="No file uploaded")
         
@@ -37,7 +37,7 @@ async def transcribe_audio(file: UploadFile = File(...), background_tasks: Backg
             shutil.copyfileobj(file.file, buffer)
             
         print(f"Processing audio file: {file_path}")
-        result = speech_to_text(file_path=file_path)
+        result = speech_to_text(file_path=file_path, mode=mode)
         
         # Schedule cleanup of the uploaded audio file
         background_tasks.add_task(cleanup_file, file_path)

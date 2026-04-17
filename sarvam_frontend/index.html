@@ -30,6 +30,22 @@
                         </div>
                     </div>
 
+                    <div class="options-section">
+                        <div class="options-header">
+                            <label for="mode-select">Transcription Mode</label>
+                            <span id="mode-tooltip" class="tooltip-icon" data-tooltip="Translates speech from any supported Indic language to English">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            </span>
+                        </div>
+                        <select id="mode-select" class="mode-select">
+                            <option value="translate" data-desc="Translates speech from any supported Indic language to English" selected>Translate (Default)</option>
+                            <option value="transcribe" data-desc="Standard transcription in the original language with proper formatting">Transcribe</option>
+                            <option value="verbatim" data-desc="Exact word-for-word transcription without normalization">Verbatim</option>
+                            <option value="translit" data-desc="Romanization - Transliterates speech to Latin/Roman script">Translit</option>
+                            <option value="codemix" data-desc="Code-mixed text with English words in English and Indic words in native script">Codemix</option>
+                        </select>
+                    </div>
+
                     <div id="upload-status" class="status-panel hidden">
                         <div class="spinner"></div>
                         <p id="status-text">Uploading and analyzing audio...<br><span class="status-subtext">This might take a while depending on file size.</span></p>
